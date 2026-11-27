@@ -1,5 +1,6 @@
 from pathlib import Path
-
+from datetime import timedelta
+import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -8,12 +9,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-)(r4t5v5vjw6r)!ox6gxl&kc@5#jccia4bz4+n=7%%++8kz=)g'
+SECRET_KEY = 'django-insecure-gql9#8ff=#x$-&h=9@g&g!aas&$b+n22u8it5h^1)6f!tz)l9w'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost','127.0.0.1']
 
 
 # Application definition
@@ -28,8 +29,8 @@ INSTALLED_APPS = [
 
     'rest_framework',
     'rest_framework_simplejwt',
-    'rest_framework_simplejwt.token_blacklist',
     'drf_spectacular',
+    'rest_framework_simplejwt.token_blacklist',
 
     'accounts',
     'cources',
@@ -99,8 +100,11 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
+
 TIME_ZONE = 'Asia/Dushanbe'
+
 USE_I18N = True
+
 USE_TZ = True
 
 
@@ -122,9 +126,27 @@ MAILERS = {
 
 AUTH_USER_MODEL = 'accounts.UserProfile'
 
-SPECTACULAR_SETTINGS = {
-    "TITLE":'Cources',
-    "DESCRIPTION":"Просто проект",
-    "VERSION":"0.0.1"
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Course Tracker API",
+    "DESCRIPTION": "Проект-чисто",
+    "VERSION": "10                                                        .0.1",
+}
+
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:8000",
+]
