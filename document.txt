@@ -1,0 +1,10 @@
+Dar sinf 20 bal be AI
+1. Sokhtani modelho va customuser - ✅
+2. Register, login, logout JWT - ✅
+3. CRUD in all models 
+4. Vaqte ki user login nest faqat spisoki kurshoro dida tavonad
+5. Vaqte login kardem ba user 100 somon tuhfa shavad va on tavonad kurs kharad
+6. funksionali Kharidani kursro sozed
+7. har yak nafar tavonad kurs ilova kunad lekin ba'di purra dobavit kardani kurs boyad admin accespt(podverdit)  kunad yo metavonad reject kunad
+8. Kurshoi khonda yo sokhtai user dar get profile paydo shavand
+9. Bo swagger payvast kuned
