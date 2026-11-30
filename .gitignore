@@ -1,2 +1,5 @@
 .venv
 document.txt
+.env
+staticfiles/
+media/

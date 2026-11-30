@@ -2,11 +2,11 @@ from .models import Courses
 from rest_framework import serializers
 
 class CourceSerializer(serializers.ModelSerializer):
-    price = serializers.IntegerField(source='ptice', min_value=0)
+    price = serializers.IntegerField(source='ptice', min_value=0, max_value=2147483647)
 
     class Meta:
         model = Courses
-        fields = ['id', 'name', 'price', 'is_active', 'is_rejected', 'author', 'created_at']
+        fields = ['id', 'name', 'category', 'price', 'is_active', 'is_rejected', 'author', 'created_at']
         read_only_fields = ['id', 'is_active', 'is_rejected', 'author', 'created_at']
 
     def update(self, instance, validated_data):
@@ -33,3 +33,14 @@ class ModerateCourceSerializer(serializers.ModelSerializer):
 
 class PurchaseCourceSerializer(serializers.Serializer):
     balance = serializers.IntegerField()
+
+
+class CourseFilterSerializer(serializers.Serializer):
+    category = serializers.CharField(required=False, max_length=100)
+    price_min = serializers.IntegerField(required=False, min_value=0, max_value=2147483647)
+    price_max = serializers.IntegerField(required=False, min_value=0, max_value=2147483647)
+
+    def validate(self, attrs):
+        if 'price_min' in attrs and 'price_max' in attrs and attrs['price_min'] > attrs['price_max']:
+            raise serializers.ValidationError({'price_max': 'Максимальная цена должна быть не меньше минимальной.'})
+        return attrs

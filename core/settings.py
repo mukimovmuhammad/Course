@@ -9,12 +9,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-gql9#8ff=#x$-&h=9@g&g!aas&$b+n22u8it5h^1)6f!tz)l9w'
+DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-exam-day-local-development-only') if DEBUG else os.environ['DJANGO_SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DOMAIN = os.getenv('DOMAIN', '')
+ALLOWED_HOSTS = [DOMAIN] if DOMAIN else ['localhost', '127.0.0.1']
 
-ALLOWED_HOSTS = ['localhost','127.0.0.1']
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
 
 
 # Application definition
@@ -76,6 +83,16 @@ DATABASES = {
     }
 }
 
+if os.getenv('POSTGRES_HOST'):
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ['POSTGRES_DB'],
+        'USER': os.environ['POSTGRES_USER'],
+        'PASSWORD': os.environ['POSTGRES_PASSWORD'],
+        'HOST': os.environ['POSTGRES_HOST'],
+        'PORT': os.getenv('POSTGRES_PORT', '5432'),
+    }
+
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -111,7 +128,10 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Email
@@ -123,6 +143,25 @@ MAILERS = {
     },
 }
 
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'webmaster@localhost')
+SMTP_HOST = os.getenv('SMTP_HOST', '')
+EMAIL_DELIVERY_ENABLED = DEBUG or bool(SMTP_HOST)
+if not EMAIL_DELIVERY_ENABLED:
+    MAILERS['default']['BACKEND'] = 'django.core.mail.backends.dummy.EmailBackend'
+if SMTP_HOST:
+    MAILERS['default'] = {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': SMTP_HOST,
+            'port': int(os.getenv('SMTP_PORT', '587')),
+            'username': os.getenv('SMTP_USER', ''),
+            'password': os.getenv('SMTP_PASSWORD', ''),
+            'use_tls': os.getenv('SMTP_USE_TLS', '1') == '1',
+            'use_ssl': os.getenv('SMTP_USE_SSL', '0') == '1',
+            'timeout': 10,
+        },
+    }
+
 
 AUTH_USER_MODEL = 'accounts.UserProfile'
 
@@ -131,6 +170,9 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_THROTTLE_RATES': {'account_email': '20/hour', 'account_login': '30/minute'},
+    'NUM_PROXIES': 0 if DEBUG else 1,
 }
 
 SIMPLE_JWT = {
@@ -138,6 +180,7 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
+    'CHECK_REVOKE_TOKEN': True,
 }
 
 SPECTACULAR_SETTINGS = {
